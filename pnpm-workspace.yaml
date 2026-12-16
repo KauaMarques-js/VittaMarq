@@ -1,6 +1,12 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Exceções pontuais da política de maturidade mínima (minimumReleaseAge) do pnpm 12:
+# next@16.5.2 e seus pacotes nativos/complementares sincronizados foram publicados
+# dentro da janela mínima de maturação. Mantemos a política global ativa, fixamos
+# versões exatas no pnpm-lock.yaml e estas exceções podem ser removidas após a
+# janela de maturação da versão.
 minimumReleaseAgeExclude:
   - '@next/env@16.5.2'
   - '@next/eslint-plugin-next@16.5.2'

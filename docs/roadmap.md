@@ -1,21 +1,21 @@
 # Roadmap, Backlog e Progresso — VittaMarq
 
-Este documento consolida o planejamento oficial do **VittaMarq** para o MVP, o backlog priorizado (`VM-001` a `VM-035`), o fluxo de trabalho Git, os critérios de *Definition of Done* e o acompanhamento real das entregas da **Sprint 01 — Foundation**.
+Este documento consolida o planejamento técnico do **VittaMarq** para o MVP, o backlog priorizado (`VM-001` a `VM-035`), o fluxo de trabalho Git, os critérios de *Definition of Done* e o acompanhamento das entregas da **Sprint 01 — Foundation**.
 
-## 1. Visão do Plano de 8 Semanas (MVP)
+## 1. Marcos Planejados (MVP)
 
-Estimativa baseada em desenvolvimento individual e escopo MVP enxuto, ajustável pela disponibilidade e pelos resultados das validações. Cobrança real, WebSockets, estoque e RH permanecem fora do caminho crítico inicial.
+Cronograma estruturado por marcos incrementais. Cobrança real, WebSockets, estoque e RH permanecem fora do escopo crítico inicial.
 
-| Semana | Entrega | Gate de Conclusão |
+| Marco | Entrega | Gate de Conclusão |
 |---|---|---|
-| **1** | Monorepo, Docker, ADRs, protótipo, CI inicial | Build local e CI verdes |
+| **1** | Monorepo, Docker, ADRs, frontend inicial, CI inicial | Build local e CI verdes |
 | **2** | Autenticação, organizações e memberships | Onboarding e sessões testados |
-| **3** | RBAC, RLS, convites, troca de tenant | Suíte A/B negativa passa |
+| **3** | RBAC, RLS, convites, troca de tenant | Suíte negativa A/B aprovada |
 | **4** | CRM e pipeline | CRUD e transições testados |
-| **5** | Financeiro e dashboard | Totais e estornos corretos |
+| **5** | Financeiro e dashboard | Totais e estornos validados |
 | **6** | Planos simulados, auditoria, exportações e outbox | Limites e jobs idempotentes |
 | **7** | Segurança, acessibilidade, carga, backup | Gates críticos e restore verificados |
-| **8** | Staging, demo, documentação, release | Smoke test e demo utilizável |
+| **8** | Staging, demo sintética, documentação, release | Smoke test e ambiente validados |
 
 ---
 
@@ -68,16 +68,14 @@ Estimativa baseada em desenvolvimento individual e escopo MVP enxuto, ajustável
 - Interface responsiva, acessível (WCAG 2.2 AA como meta) e com estados de erro tratados.
 - Documentação, migrations e variáveis de ambiente (`.env.example`) atualizadas.
 - Revisão de segurança e logs estruturados sem dados sensíveis.
-- Pipeline de CI verde; evidência de demo e eventuais limitações registradas.
+- Pipeline de CI verde; evidência de validação e eventuais limitações registradas.
 
 ---
 
-## 5. Release `v0.1.0`, Riscos e Decisões Pendentes
+## 5. Critérios de Release (`v0.1.0`) e Riscos Técnicos
 
-- **Release `v0.1.0`:** prevista apenas após aprovação de todos os gates do MVP, acompanhada de roteiro de demonstração de 3 minutos (criar organização, cadastrar cliente, lançar receita, alternar tenant, evidenciar bloqueio cruzado em teste automatizado e CI verde).
+- **Release `v0.1.0`:** condicionada à aprovação dos gates de qualidade e segurança do MVP, isolamento multi-tenant validado por suíte automatizada e ambiente de demonstração com dados exclusivamente sintéticos.
 - **Riscos monitorados:**
   - *Escopo excessivo:* manter CRM e financeiro gerencial como núcleo do MVP.
   - *Erro de isolamento multi-tenant:* bloqueia release até correção e adição de teste negativo.
-  - *Custos de infraestrutura:* medir consumo e definir limites claros para ambiente de demo.
-  - *Marca e domínio:* verificar disponibilidade e registro antes de adoção comercial.
   - *Licença:* pendente de definição pelo autor (`A definir`).
