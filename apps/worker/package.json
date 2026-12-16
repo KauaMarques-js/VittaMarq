@@ -1,0 +1,27 @@
+{
+  "name": "@vittamarq/worker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "VittaMarq — Background Worker Process (BullMQ)",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "start": "node dist/main.js",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js"
+  },
+  "dependencies": {
+    "bullmq": "^6.7.15",
+    "ioredis": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@vittamarq/config": "workspace:*",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15"
+  }
+}

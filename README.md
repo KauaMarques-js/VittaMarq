@@ -10,13 +10,13 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
   - Monorepo `pnpm` com versões de ferramentas fixadas (`.nvmrc`, `.npmrc`, `packageManager`).
   - Pacote compartilhado `@vittamarq/config` (`packages/config`) com TypeScript estrito, ESLint (Flat Config), Prettier e EditorConfig.
   - Aplicação frontend `@vittamarq/web` (`apps/web`) inicializada com Next.js (App Router), React, TypeScript e Tailwind CSS.
-  - Aplicação backend `@vittamarq/api` (`apps/api`) inicializada com NestJS, prefixo `/api/v1` preparado, endpoints `GET /health/live` e `GET /health/ready`, encerramento gracioso e testes Jest/Supertest.
+  - Aplicação backend `@vittamarq/api` (`apps/api`) inicializada com NestJS (`HOST=127.0.0.1`, `PORT=3001` por padrão), prefixo `/api/v1` preparado, endpoints `GET /health/live` e `GET /health/ready`, encerramento gracioso e testes Jest/Supertest.
+  - Processo worker `@vittamarq/worker` (`apps/worker`) inicializado com BullMQ, configuração segura de conexão Redis (`REDIS_URL` sem expor credenciais), encerramento gracioso, modo explícito *standby* sem Redis e testes unitários.
   - Documentação técnica e ADRs (`docs/` e `docs/adr/`).
 - **Planejado (MVP):**
-  - Worker BullMQ (`apps/worker`).
   - PostgreSQL com Prisma, `tenant_id`, chaves compostas e Row-Level Security (RLS).
   - Redis, Docker Compose, `.env.example` e pipeline inicial no GitHub Actions.
-  - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, exportação CSV e planos simulados no servidor.
+  - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, outbox/consumidores BullMQ, exportação CSV e planos simulados no servidor.
 
 ## Arquitetura e Stack
 
@@ -74,7 +74,7 @@ pnpm --filter @vittamarq/web lint
 pnpm --filter @vittamarq/web typecheck
 ```
 
-Para o backend (`@vittamarq/api`, porta padrão `3001`, configurável via `PORT`):
+Para o backend (`@vittamarq/api`, `HOST=127.0.0.1` e `PORT=3001` por padrão, ambos configuráveis por variável de ambiente):
 
 ```bash
 pnpm --filter @vittamarq/api dev
@@ -84,6 +84,17 @@ pnpm --filter @vittamarq/api lint
 pnpm --filter @vittamarq/api typecheck
 pnpm --filter @vittamarq/api test
 pnpm --filter @vittamarq/api test:e2e
+```
+
+Para o worker (`@vittamarq/worker`, processo independente; sem `REDIS_URL`, inicia em modo *standby* explícito sem abrir conexão e encerra com código `0`):
+
+```bash
+pnpm --filter @vittamarq/worker dev
+pnpm --filter @vittamarq/worker build
+pnpm --filter @vittamarq/worker start
+pnpm --filter @vittamarq/worker lint
+pnpm --filter @vittamarq/worker typecheck
+pnpm --filter @vittamarq/worker test
 ```
 
 ## Comandos Planejados (Próximas Etapas)
