@@ -1,18 +1,116 @@
 @import 'tailwindcss';
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+
+  /* Sidebar escura (slate-navy) */
+  --color-sidebar: #141b29;
+  --color-sidebar-elevated: #1e2738;
+  --color-sidebar-border: #283347;
+  --color-sidebar-ink: #f8fafc;
+  --color-sidebar-muted: #94a3b8;
+  --color-accent-warm: #d98a4e;
+  --color-accent-warm-soft: #332720;
+
+  /* Área principal (canvas claro editorial) */
+  --color-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-border: #e2e6ec;
+  --color-border-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-ink-muted: #64748b;
+  --color-ink-subtle: #475569;
+
+  /* Ações e marca */
+  --color-brand: #1e3a5f;
+  --color-brand-hover: #162c49;
+  --color-brand-soft: #eef3f9;
+  --color-brand-border: #c5d5e8;
+
+  /* Estados semânticos (restritos a status, badges e variações) */
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-warning-border: #fde68a;
+
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-danger-border: #fecaca;
+
+  /* Paleta de dados (funil CRM e categorias — sóbria, sem neon) */
+  --color-data-1: #64748b;
+  --color-data-2: #4b9286;
+  --color-data-3: #5b85aa;
+  --color-data-4: #c2674a;
+  --color-data-5: #d8b884;
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-sidebar: var(--color-sidebar);
+  --color-sidebar-elevated: var(--color-sidebar-elevated);
+  --color-sidebar-border: var(--color-sidebar-border);
+  --color-sidebar-ink: var(--color-sidebar-ink);
+  --color-sidebar-muted: var(--color-sidebar-muted);
+  --color-accent-warm: var(--color-accent-warm);
+  --color-accent-warm-soft: var(--color-accent-warm-soft);
+
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-ink-subtle: var(--color-ink-subtle);
+
+  --color-brand: var(--color-brand);
+  --color-brand-hover: var(--color-brand-hover);
+  --color-brand-soft: var(--color-brand-soft);
+  --color-brand-border: var(--color-brand-border);
+
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-success-border: var(--color-success-border);
+
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-warning-border: var(--color-warning-border);
+
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-danger-border: var(--color-danger-border);
+
+  --color-data-1: var(--color-data-1);
+  --color-data-2: var(--color-data-2);
+  --color-data-3: var(--color-data-3);
+  --color-data-4: var(--color-data-4);
+  --color-data-5: var(--color-data-5);
 }
 
 body {
-  background-color: #101418;
-  color: #f4f7f5;
-  font-family:
-    'Inter',
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.sidebar-surface :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent-warm);
+  outline-offset: 2px;
+}
+
+.tabular-money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
