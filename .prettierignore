@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+pnpm-lock.yaml
+/01-VISAO-E-PRODUTO.md
+/02-REQUISITOS-E-UX.md
+/03-ARQUITETURA-E-DADOS.md
+/04-SEGURANCA-QUALIDADE-E-DEVOPS.md
+/05-ROADMAP-E-EXECUCAO.md
