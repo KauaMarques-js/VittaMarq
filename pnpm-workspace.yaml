@@ -2,11 +2,15 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
+# Bloqueia explicitamente scripts de build de pacotes transitivos não necessários no runtime/CI
+allowBuilds:
+  '@parcel/watcher': false
+
 # Exceções pontuais da política de maturidade mínima (minimumReleaseAge) do pnpm 12:
-# next@16.5.2 e seus pacotes nativos/complementares sincronizados foram publicados
-# dentro da janela mínima de maturação. Mantemos a política global ativa, fixamos
-# versões exatas no pnpm-lock.yaml e estas exceções podem ser removidas após a
-# janela de maturação da versão.
+# next@16.5.2 (e pacotes @next/*) e @nestjs/*@12.7.1 foram publicados dentro da
+# janela mínima de maturação. Mantemos a política global ativa, fixamos versões
+# exatas no pnpm-lock.yaml e estas exceções podem ser removidas após a janela
+# de maturação das versões.
 minimumReleaseAgeExclude:
   - '@next/env@16.5.2'
   - '@next/eslint-plugin-next@16.5.2'
@@ -19,3 +23,7 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.5.2'
   - '@next/swc-win32-x64-msvc@16.5.2'
   - next@16.5.2
+  - '@nestjs/common@12.7.1'
+  - '@nestjs/core@12.7.1'
+  - '@nestjs/platform-express@12.7.1'
+  - '@nestjs/testing@12.7.1'

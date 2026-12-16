@@ -26,7 +26,8 @@ Cronograma estruturado por marcos incrementais. Cobrança real, WebSockets, esto
 | **1.1** | Inicialização do workspace | **Concluída** | Node.js `24.18.0`, pnpm `12.29.0`, Corepack, `pnpm-workspace.yaml`, `.nvmrc`, `.npmrc`, `AGENTS.md`, revisão do `.gitignore`. |
 | **1.2** | Configuração base do monorepo | **Concluída** | Pacote `@vittamarq/config` (`packages/config`) com TypeScript `5.9.3` estrito, ESLint `10.17.0` (Flat Config), Prettier `3.10.3` e `.editorconfig`. |
 | **1.3** | Inicialização do frontend Next.js | **Concluída** | Aplicação `@vittamarq/web` (`apps/web`) com Next.js `16.5.2` (App Router), React `19.3.1`, Tailwind CSS v4, idioma `pt-BR`, build de produção e validação HTTP local (`200`). |
-| **Próximas** | Backend, Worker, Docker e CI inicial | **Planejada** | API NestJS (`apps/api`), worker BullMQ (`apps/worker`), Docker Compose (`postgres` + `redis`), `.env.example` e GitHub Actions. |
+| **1.4** | Inicialização do backend NestJS | **Concluída** | Aplicação `@vittamarq/api` (`apps/api`) com NestJS `12.7.1`, porta padrão `3001`, prefixo `/api/v1` preparado, `GET /health/live` e `GET /health/ready`, shutdown hooks e testes unitários/E2E (Jest + Supertest). |
+| **Próximas** | Worker, Docker e CI inicial | **Planejada** | Worker BullMQ (`apps/worker`), Docker Compose (`postgres` + `redis`), `.env.example` e GitHub Actions. |
 
 ---
 

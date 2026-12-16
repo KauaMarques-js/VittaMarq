@@ -10,9 +10,10 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
   - Monorepo `pnpm` com versões de ferramentas fixadas (`.nvmrc`, `.npmrc`, `packageManager`).
   - Pacote compartilhado `@vittamarq/config` (`packages/config`) com TypeScript estrito, ESLint (Flat Config), Prettier e EditorConfig.
   - Aplicação frontend `@vittamarq/web` (`apps/web`) inicializada com Next.js (App Router), React, TypeScript e Tailwind CSS.
+  - Aplicação backend `@vittamarq/api` (`apps/api`) inicializada com NestJS, prefixo `/api/v1` preparado, endpoints `GET /health/live` e `GET /health/ready`, encerramento gracioso e testes Jest/Supertest.
   - Documentação técnica e ADRs (`docs/` e `docs/adr/`).
 - **Planejado (MVP):**
-  - API NestJS (`apps/api`) e worker BullMQ (`apps/worker`).
+  - Worker BullMQ (`apps/worker`).
   - PostgreSQL com Prisma, `tenant_id`, chaves compostas e Row-Level Security (RLS).
   - Redis, Docker Compose, `.env.example` e pipeline inicial no GitHub Actions.
   - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, exportação CSV e planos simulados no servidor.
@@ -59,6 +60,7 @@ pnpm lint
 pnpm typecheck
 pnpm format
 pnpm format:check
+pnpm test
 pnpm build
 ```
 
@@ -70,6 +72,18 @@ pnpm --filter @vittamarq/web build
 pnpm --filter @vittamarq/web start
 pnpm --filter @vittamarq/web lint
 pnpm --filter @vittamarq/web typecheck
+```
+
+Para o backend (`@vittamarq/api`, porta padrão `3001`, configurável via `PORT`):
+
+```bash
+pnpm --filter @vittamarq/api dev
+pnpm --filter @vittamarq/api build
+pnpm --filter @vittamarq/api start
+pnpm --filter @vittamarq/api lint
+pnpm --filter @vittamarq/api typecheck
+pnpm --filter @vittamarq/api test
+pnpm --filter @vittamarq/api test:e2e
 ```
 
 ## Comandos Planejados (Próximas Etapas)
