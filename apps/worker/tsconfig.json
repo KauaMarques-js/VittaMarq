@@ -4,6 +4,8 @@
     "rootDir": "src",
     "outDir": "dist",
     "noEmit": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
     "types": ["node", "jest"]
   },
   "include": ["src/**/*.ts"],

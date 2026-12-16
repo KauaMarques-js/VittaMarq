@@ -1,6 +1,6 @@
-import type { WorkerConfig } from './config.js';
+import type { WorkerConfig } from './config.ts';
 
-export type WorkerState = 'idle' | 'standby' | 'stopping' | 'stopped';
+export type WorkerState = 'idle' | 'standby' | 'stopping' | 'stopped' | 'timed_out';
 
 export interface WorkerLogEntry {
   level: 'info' | 'warn' | 'error';
@@ -12,6 +12,7 @@ export interface WorkerLogEntry {
   redisTarget?: string;
   reason?: string;
   resource?: string;
+  pendingResources?: string[];
   error?: string;
 }
 
@@ -23,33 +24,46 @@ export interface ClosableResource {
 }
 
 export interface WorkerStartResult {
-  state: WorkerState;
+  state: 'standby';
   redisConfigured: boolean;
   connected: false;
   queuesRegistered: 0;
 }
 
-export interface WorkerRuntime {
-  readonly config: WorkerConfig;
-  getState(): WorkerState;
-  registerResource(resource: ClosableResource): void;
-  start(): Promise<WorkerStartResult>;
-  shutdown(reason?: string): Promise<void>;
+export interface WorkerShutdownResult {
+  status: 'completed' | 'timed_out';
+  pendingResources: string[];
 }
 
-export function createJsonLogger(write: (line: string) => void = console.log): WorkerLogger {
-  return (entry) => {
-    write(JSON.stringify(entry));
-  };
+export function sanitizeErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : 'Unexpected error';
+
+  return raw
+    .replace(/([a-z][a-z0-9+.-]*:\/\/)([^/@\s]+)@/gi, '$1[redacted]@')
+    .replace(/(Bearer\s+)\S+/gi, '$1[redacted]')
+    .replace(
+      /\b(password|pass|passwd|secret|token|api[_-]?key|authorization)(\s*[:=]\s*)([^\s,;]+)/gi,
+      '$1$2[redacted]',
+    )
+    .replace(/[\r\n]+/g, ' ')
+    .trim();
 }
 
-export function createWorkerRuntime(
+function defaultLogger(entry: WorkerLogEntry): void {
+  console.log(JSON.stringify(entry));
+}
+
+export function createWorker(
   config: WorkerConfig,
-  logger: WorkerLogger = createJsonLogger(),
-): WorkerRuntime {
+  options: {
+    logger?: WorkerLogger;
+    resources?: ClosableResource[];
+  } = {},
+) {
+  const logger = options.logger ?? defaultLogger;
+  const resources = [...(options.resources ?? [])];
   let state: WorkerState = 'idle';
-  let shutdownPromise: Promise<void> | null = null;
-  const resources: ClosableResource[] = [];
+  let shutdownPromise: Promise<WorkerShutdownResult> | null = null;
 
   const log = (entry: Omit<WorkerLogEntry, 'service' | 'timestamp'>): void => {
     logger({
@@ -64,10 +78,6 @@ export function createWorkerRuntime(
 
     getState(): WorkerState {
       return state;
-    },
-
-    registerResource(resource: ClosableResource): void {
-      resources.push(resource);
     },
 
     async start(): Promise<WorkerStartResult> {
@@ -87,7 +97,7 @@ export function createWorkerRuntime(
         });
 
         return {
-          state,
+          state: 'standby',
           redisConfigured: false,
           connected: false,
           queuesRegistered: 0,
@@ -104,20 +114,16 @@ export function createWorkerRuntime(
       });
 
       return {
-        state,
+        state: 'standby',
         redisConfigured: true,
         connected: false,
         queuesRegistered: 0,
       };
     },
 
-    async shutdown(reason = 'manual'): Promise<void> {
+    async shutdown(reason = 'manual'): Promise<WorkerShutdownResult> {
       if (shutdownPromise) {
         return shutdownPromise;
-      }
-
-      if (state === 'stopped') {
-        return;
       }
 
       state = 'stopping';
@@ -128,20 +134,25 @@ export function createWorkerRuntime(
         message: 'Closing initialized worker resources.',
       });
 
-      shutdownPromise = (async () => {
+      const pending = new Set(resources.map((resource) => resource.name));
+
+      shutdownPromise = (async (): Promise<WorkerShutdownResult> => {
+        let timedOut = false;
+
         const closeAll = async (): Promise<void> => {
           for (const resource of [...resources].reverse()) {
             try {
               await resource.close();
             } catch (err) {
-              const message = err instanceof Error ? err.message : 'Unknown resource close error';
               log({
                 level: 'error',
                 event: 'worker.shutdown.resource_error',
                 resource: resource.name,
-                error: message,
+                error: sanitizeErrorMessage(err),
                 message: `Failed to close resource "${resource.name}".`,
               });
+            } finally {
+              pending.delete(resource.name);
             }
           }
         };
@@ -152,57 +163,50 @@ export function createWorkerRuntime(
             closeAll(),
             new Promise<void>((resolve) => {
               timer = setTimeout(() => {
-                log({
-                  level: 'warn',
-                  event: 'worker.shutdown.timeout',
-                  reason,
-                  message: `Shutdown exceeded ${config.shutdownTimeoutMs}ms timeout.`,
-                });
+                timedOut = true;
                 resolve();
               }, config.shutdownTimeoutMs);
+              timer.unref?.();
             }),
           ]);
         } finally {
           if (timer !== undefined) {
             clearTimeout(timer);
           }
-          resources.length = 0;
-          state = 'stopped';
-          log({
-            level: 'info',
-            event: 'worker.shutdown.complete',
-            reason,
-            message: 'Worker shutdown completed.',
-          });
         }
+
+        const pendingResources = [...pending];
+        if (timedOut && pendingResources.length > 0) {
+          state = 'timed_out';
+          log({
+            level: 'error',
+            event: 'worker.shutdown.timeout',
+            reason,
+            pendingResources,
+            message: `Shutdown exceeded ${config.shutdownTimeoutMs}ms with pending resources.`,
+          });
+
+          return {
+            status: 'timed_out',
+            pendingResources,
+          };
+        }
+
+        state = 'stopped';
+        log({
+          level: 'info',
+          event: 'worker.shutdown.complete',
+          reason,
+          message: 'Worker shutdown completed.',
+        });
+
+        return {
+          status: 'completed',
+          pendingResources: [],
+        };
       })();
 
       return shutdownPromise;
     },
-  };
-}
-
-export interface SignalTarget {
-  once(event: 'SIGINT' | 'SIGTERM', listener: () => void): unknown;
-  off(event: 'SIGINT' | 'SIGTERM', listener: () => void): unknown;
-}
-
-export function registerSignalHandlers(
-  runtime: WorkerRuntime,
-  target: SignalTarget = process,
-): () => void {
-  const onSigint = (): void => {
-    void runtime.shutdown('SIGINT');
-  };
-  const onSigterm = (): void => {
-    void runtime.shutdown('SIGTERM');
-  };
-
-  target.once('SIGINT', onSigint);
-  target.once('SIGTERM', onSigterm);
-
-  return () => {
-    target.off('SIGINT', onSigint);
-    target.off('SIGTERM', onSigterm);
   };
 }

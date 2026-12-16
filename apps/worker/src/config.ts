@@ -84,7 +84,7 @@ export function resolveShutdownTimeoutMs(rawTimeout?: string): number {
   const parsed = Number(trimmed);
   if (!Number.isInteger(parsed) || parsed < 100 || parsed > 300_000) {
     throw new Error(
-      `Invalid WORKER_SHUTDOWN_TIMEOUT_MS value "${rawTimeout}". Expected an integer between 100 and 300000.`,
+      'Invalid WORKER_SHUTDOWN_TIMEOUT_MS: expected an integer between 100 and 300000.',
     );
   }
 

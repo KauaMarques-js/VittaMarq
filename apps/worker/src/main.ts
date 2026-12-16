@@ -1,28 +1,40 @@
-import { resolveWorkerConfig } from './config.js';
-import { createJsonLogger, createWorkerRuntime, registerSignalHandlers } from './worker.js';
+import { WORKER_SERVICE_NAME, resolveWorkerConfig } from './config.ts';
+import { createWorker, sanitizeErrorMessage } from './worker.ts';
 
 async function bootstrap(): Promise<void> {
-  const logger = createJsonLogger();
   const config = resolveWorkerConfig(process.env);
-  const runtime = createWorkerRuntime(config, logger);
-  const detachSignals = registerSignalHandlers(runtime);
+  const worker = createWorker(config);
+
+  const onSigint = (): void => {
+    void worker.shutdown('SIGINT');
+  };
+  const onSigterm = (): void => {
+    void worker.shutdown('SIGTERM');
+  };
+
+  process.once('SIGINT', onSigint);
+  process.once('SIGTERM', onSigterm);
 
   try {
-    await runtime.start();
+    await worker.start();
   } finally {
-    await runtime.shutdown('bootstrap_complete');
-    detachSignals();
+    const result = await worker.shutdown('bootstrap_complete');
+    process.off('SIGINT', onSigint);
+    process.off('SIGTERM', onSigterm);
+
+    if (result.status === 'timed_out') {
+      process.exitCode = 1;
+    }
   }
 }
 
 void bootstrap().catch((err: unknown) => {
-  const message = err instanceof Error ? err.message : 'Unexpected worker startup failure';
   console.error(
     JSON.stringify({
       level: 'error',
-      service: 'vittamarq-worker',
+      service: WORKER_SERVICE_NAME,
       event: 'worker.startup.error',
-      message,
+      message: sanitizeErrorMessage(err),
       timestamp: new Date().toISOString(),
     }),
   );

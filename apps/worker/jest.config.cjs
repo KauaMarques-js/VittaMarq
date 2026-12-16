@@ -5,7 +5,7 @@ module.exports = {
   extensionsToTreatAsEsm: ['.ts'],
   testRegex: '.*\\.spec\\.ts$',
   moduleNameMapper: {
-    '^(\\.{1,2}/.*)\\.js$': '$1',
+    '^(\\.{1,2}/.*)\\.(js|ts)$': '$1',
   },
   transform: {
     '^.+\\.ts$': [

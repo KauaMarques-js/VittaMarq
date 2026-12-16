@@ -5,7 +5,7 @@
   "type": "module",
   "description": "VittaMarq — Background Worker Process (BullMQ)",
   "scripts": {
-    "dev": "tsc -p tsconfig.build.json && node --watch dist/main.js",
+    "dev": "node --watch src/main.ts",
     "start": "node dist/main.js",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",

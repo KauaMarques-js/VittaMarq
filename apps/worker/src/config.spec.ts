@@ -5,7 +5,7 @@ import {
   parseRedisConnection,
   resolveShutdownTimeoutMs,
   resolveWorkerConfig,
-} from './config.js';
+} from './config.ts';
 
 describe('parseRedisConnection', () => {
   it('returns null when REDIS_URL is missing or blank', () => {
