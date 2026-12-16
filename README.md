@@ -88,6 +88,7 @@ A segurança entre organizações combina múltiplas camadas no backend e no ban
 - [Arquitetura Técnica e Modelo de Dados](docs/architecture.md)
 - [Segurança, RBAC, Testes e Privacidade](docs/security.md)
 - [Operação, Observabilidade e Runbooks](docs/runbooks.md)
+- [Roadmap, Backlog e Progresso de Sprints](docs/roadmap.md)
 - [Registros de Decisão Arquitetural (ADRs)](docs/adr/README.md)
 
 ## Roadmap (MVP — 8 Semanas Estimadas)
@@ -103,9 +104,36 @@ A segurança entre organizações combina múltiplas camadas no backend e no ban
 | 7 | Segurança, acessibilidade, carga, backup | Gates críticos e restore verificados |
 | 8 | Staging, demo, documentação, release | Smoke test e demo utilizável |
 
+> Para o acompanhamento detalhado da **Sprint 01** (etapas 1.1, 1.2 e 1.3 concluídas) e o backlog completo (`VM-001` a `VM-035`), consulte [docs/roadmap.md](docs/roadmap.md).
+
 ## Fluxo Local (Planejado)
 
-> Os comandos abaixo são os **contratos desejados** para o workspace `pnpm` e `Docker Compose` a serem implementados na Semana 1 (ainda não existem scripts no repositório):
+### Pré-requisitos (Versões do Ambiente)
+
+| Ferramenta | Versão Requerida | Observação |
+|---|---|---|
+| **Node.js** | `>=24.0.0 <25.0.0` (`24.x` LTS) | Fixado em `.nvmrc` (verificado em `v24.18.0`) |
+| **pnpm** | `>=12.0.0 <13.0.0` (`12.x`) | Fixado em `packageManager: pnpm@12.29.0` no `package.json`, ativável via Corepack |
+| **Git** | `>=2.40` | Verificado em `2.53.0` |
+
+> Em ambientes Windows com certificado Root CA corporativo instalado no sistema, defina `NODE_OPTIONS=--use-system-ca` para que o Node.js 24 confie no repositório de certificados do sistema ao usar `corepack`/`pnpm`.
+
+> O workspace raiz `pnpm` e o pacote compartilhado `@vittamarq/config` (`packages/config`, com TypeScript estrito, ESLint Flat Config, Prettier e EditorConfig) estão inicializados. Os scripts disponíveis atualmente na raiz são:
+>
+> - `pnpm lint` — Executa ESLint (Flat Config) na raiz e nos pacotes
+> - `pnpm typecheck` — Executa verificação de tipos (`tsc --noEmit`) na raiz e nos pacotes
+> - `pnpm format` / `pnpm format:check` — Aplica ou verifica formatação com Prettier
+> - `pnpm test` / `pnpm build` — Scripts agregadores para os pacotes e aplicações do workspace
+>
+> Comandos disponíveis para o frontend (`apps/web` — `@vittamarq/web`):
+>
+> - `pnpm --filter @vittamarq/web dev` — Inicia o servidor de desenvolvimento Next.js
+> - `pnpm --filter @vittamarq/web build` — Gera o build de produção
+> - `pnpm --filter @vittamarq/web start` — Inicia o servidor em modo produção (após o build)
+> - `pnpm --filter @vittamarq/web lint` — Executa ESLint com regras do Next.js
+> - `pnpm --filter @vittamarq/web typecheck` — Executa verificação de tipos no `@vittamarq/web`
+>
+> Os scripts de Docker Compose, banco de dados e backend (`apps/api`, `apps/worker`) permanecem planejados para as próximas etapas da Sprint 01:
 
 ```bash
 pnpm install
