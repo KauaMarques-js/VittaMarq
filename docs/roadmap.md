@@ -28,7 +28,8 @@ Cronograma estruturado por marcos incrementais. Cobrança real, WebSockets, esto
 | **1.3** | Inicialização do frontend Next.js | **Concluída** | Aplicação `@vittamarq/web` (`apps/web`) com Next.js `16.5.2` (App Router), React `19.3.1`, Tailwind CSS v4, idioma `pt-BR`, build de produção e validação HTTP local (`200`). |
 | **1.4** | Inicialização do backend NestJS | **Concluída** | Aplicação `@vittamarq/api` (`apps/api`) com NestJS `12.7.1`, `HOST=127.0.0.1` e `PORT=3001` por padrão, prefixo `/api/v1` preparado, `GET /health/live` e `GET /health/ready`, shutdown hooks e testes unitários/E2E (Jest + Supertest). |
 | **1.5** | Inicialização do worker BullMQ | **Concluída** | Processo `@vittamarq/worker` (`apps/worker`) independente com BullMQ `6.7.15`, configuração de `REDIS_URL` sanitizada, comportamento explícito *standby* sem Redis, encerramento gracioso e testes unitários. |
-| **Próximas** | Docker e CI inicial | **Planejada** | Docker Compose (`postgres` + `redis`), `.env.example` e pipeline inicial no GitHub Actions. |
+| **1.6** | Infraestrutura local Docker (`VM-002`) | **Concluída** | `compose.yaml` e `.env.example` mínimo com `postgres:18.7-trixie` (volume em `/var/lib/postgresql`, `UTF8`, `UTC`, `scram-sha-256`) e `redis:8.12.1-alpine` (autenticado, AOF, `noeviction`), bind em `127.0.0.1`, health checks reais, testes de persistência e teste isolado real de BullMQ. |
+| **Próximas** | Variáveis de ambiente e CI inicial | **Planejada** | Contrato completo de variáveis das aplicações (Etapa 1.7) e pipeline inicial no GitHub Actions (`VM-003`, Etapa 1.8). |
 
 ---
 

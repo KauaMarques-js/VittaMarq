@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:18.7-trixie
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vittamarq_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-vittamarq_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale=C.UTF-8 --auth-host=scram-sha-256'
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - log_timezone=UTC
+    volumes:
+      # PostgreSQL 18+ declara /var/lib/postgresql como VOLUME oficial (PGDATA=/var/lib/postgresql/18/docker)
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - vittamarq
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -p 5432 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:8.12.1-alpine
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+      TZ: UTC
+    command:
+      - sh
+      - -ec
+      - |
+        escaped_password=$$(printf '%s' "$$REDIS_PASSWORD" | sed -e 's/\\/\\\\/g' -e "s/'/\\\\'/g")
+        exec docker-entrypoint.sh redis-server - --appendonly yes --maxmemory-policy noeviction --dir /data <<EOF
+        requirepass '$${escaped_password}'
+        EOF
+    volumes:
+      - redis_data:/data
+    networks:
+      - vittamarq
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+networks:
+  vittamarq:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
