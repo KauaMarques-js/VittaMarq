@@ -30,7 +30,8 @@ Cronograma estruturado por marcos incrementais. Cobrança real, WebSockets, esto
 | **1.5** | Inicialização do worker BullMQ | **Concluída** | Processo `@vittamarq/worker` (`apps/worker`) independente com BullMQ `6.7.15`, configuração de `REDIS_URL` sanitizada, comportamento explícito *standby* sem Redis, encerramento gracioso e testes unitários. |
 | **1.6** | Infraestrutura local Docker (`VM-002`) | **Concluída** | `compose.yaml` e `.env.example` mínimo com `postgres:18.7-trixie` (volume em `/var/lib/postgresql`, `UTF8`, `UTC`, `scram-sha-256`) e `redis:8.12.1-alpine` (autenticado, AOF, `noeviction`), bind em `127.0.0.1`, health checks reais, testes de persistência e teste isolado real de BullMQ. |
 | **1.7** | Contrato e validação de variáveis de ambiente | **Concluída** | Contrato completo em `.env.example` e validação tipada *fail-fast* (sem eco de segredos) em `@vittamarq/api`, `@vittamarq/worker` e `@vittamarq/web`, com carregamento local controlado via Node 24 (`util.parseEnv` apenas em dev) e testes unitários. |
-| **Próximas** | CI inicial | **Planejada** | Pipeline inicial no GitHub Actions (`VM-003`, Etapa 1.8) com actions pinadas por SHA e permissões mínimas. |
+| **1.8** | Pipeline inicial de CI (`VM-003`) | **Concluída** | Workflow `.github/workflows/ci.yml` em `ubuntu-latest` com permissões mínimas (`contents: read`), actions pinadas por SHA de 40 caracteres, `persist-credentials: false`, cache pnpm, `format:check`, `lint`, `typecheck`, `test`, `api test:e2e`, `build` e validação de `compose.yaml`; `.gitattributes` em `LF`. |
+| **Próximas** | Identidade visual e encerramento da Sprint 01 | **Planejada** | Protótipo/identidade visual (Etapa 1.9, `VM-004`) e validação/encerramento da Sprint 01 (Etapa 1.10). |
 
 ---
 

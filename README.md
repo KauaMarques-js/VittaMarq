@@ -14,9 +14,11 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
   - Processo worker `@vittamarq/worker` (`apps/worker`) inicializado com BullMQ, configuração segura de conexão Redis (`REDIS_URL` sem expor credenciais), encerramento gracioso, modo explícito *standby* sem Redis e testes unitários.
   - Infraestrutura local Docker (`compose.yaml`) com PostgreSQL `18.7-trixie` e Redis `8.12.1-alpine`, bind exclusivo em `127.0.0.1`, senhas externas obrigatórias, volumes nomeados persistentes, health checks reais e persistência AOF/`noeviction` no Redis.
   - Contrato completo de variáveis de ambiente (`.env.example`) e validação tipada com *fail-fast* sem vazamento de credenciais em `@vittamarq/api`, `@vittamarq/worker` e `@vittamarq/web`, com carregamento local controlado via Node 24 (`util.parseEnv` somente em desenvolvimento, sem sobrescrever variáveis do SO/CI).
+  - Pipeline inicial de CI no GitHub Actions (`.github/workflows/ci.yml`) com permissões mínimas (`contents: read`), actions fixadas por SHA de commit de 40 caracteres, `persist-credentials: false`, concorrência controlada e execução de `install --frozen-lockfile`, `format:check`, `lint`, `typecheck`, `test`, `api test:e2e`, `build` e `docker compose --env-file .env.example config --quiet`.
+  - Normalização de fins de linha em `.gitattributes` (`* text=auto eol=lf`).
   - Documentação técnica e ADRs (`docs/` e `docs/adr/`).
 - **Planejado (MVP):**
-  - Pipeline inicial no GitHub Actions (Etapa 1.8).
+  - Protótipo/identidade visual e validação de encerramento da Sprint 01 (Etapas 1.9 e 1.10).
   - PostgreSQL com Prisma, `tenant_id`, chaves compostas, separação de roles e Row-Level Security (RLS).
   - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, outbox/consumidores BullMQ, exportação CSV e planos simulados no servidor.
 

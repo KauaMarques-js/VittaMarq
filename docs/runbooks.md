@@ -59,7 +59,23 @@ Diretrizes operacionais:
 - **Fail-fast e sanitização:** todas as aplicações validam seu subconjunto de variáveis na inicialização e encerram imediatamente em caso de configuração inválida, sem ecoar valores brutos, senhas ou credenciais em mensagens de erro ou logs.
 - **Separação `NEXT_PUBLIC_*`:** jamais prefixar segredos (`DATABASE_URL`, senhas, chaves privadas ou tokens) com `NEXT_PUBLIC_`, pois variáveis com esse prefixo são injetadas no bundle cliente do Next.js. `apps/web/next.config.ts` valida e repassa exclusivamente `NEXT_PUBLIC_API_URL`.
 
-## 2. Pipeline CI/CD Planejado
+## 2. Pipeline CI/CD
+
+### 2.1 CI Inicial Implementado (`.github/workflows/ci.yml`)
+
+Ativo em `push` para `main`, `pull_request` direcionado a `main` e `workflow_dispatch`:
+- **Segurança e concorrência:** permissão mínima `contents: read`, todas as actions fixadas por SHA completo de 40 caracteres, `persist-credentials: false`, `timeout-minutes: 15`, cancelamento automático de execuções obsoletas em PRs preservando execuções em `main`, e sem uso de segredos reais.
+- **Etapas executadas no job `Validate Workspace` (`ubuntu-latest`, Node `.nvmrc` = `24`, `pnpm` via `packageManager` com cache):**
+  1. `pnpm install --frozen-lockfile`
+  2. `pnpm format:check`
+  3. `pnpm lint`
+  4. `pnpm typecheck`
+  5. `pnpm test` (`NODE_ENV=test`)
+  6. `pnpm --filter "@vittamarq/api" test:e2e` (`NODE_ENV=test`)
+  7. `pnpm build` (`NEXT_PUBLIC_API_URL=http://127.0.0.1:3001`)
+  8. `docker compose --env-file .env.example config --quiet`
+
+### 2.2 Evolução Planejada de CI/CD (Próximos Marcos)
 
 ```mermaid
 flowchart LR
@@ -73,9 +89,11 @@ flowchart LR
  G --> D[Production]
 ```
 
+Ainda planejado para marcos seguintes: testes de integração com PostgreSQL/RLS descartável (tenants A/B), scans de segurança dedicados, E2E Playwright, carga k6 e pipelines de deploy para staging/produção.
+
 Diretrizes operacionais de CI/CD:
-- Proteger a branch `main` com revisão obrigatória de PR.
-- Conceder permissões mínimas ao GitHub Actions e fixar *actions* por SHA de commit.
+- Proteger a branch `main` com revisão obrigatória de PR e status check obrigatório do job `Validate Workspace`.
+- Conceder permissões mínimas ao GitHub Actions e manter todas as *actions* fixadas por SHA completo de commit.
 - Não expor segredos a PRs originados de forks externos.
 - Manter migrations compatíveis com rollback da aplicação e aplicar padrão *expand/contract* em mudanças destrutivas.
 - Exigir aprovação manual e *smoke test* para deploy em produção.
