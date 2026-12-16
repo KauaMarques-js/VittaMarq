@@ -12,10 +12,11 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
   - Aplicação frontend `@vittamarq/web` (`apps/web`) inicializada com Next.js (App Router), React, TypeScript e Tailwind CSS.
   - Aplicação backend `@vittamarq/api` (`apps/api`) inicializada com NestJS (`HOST=127.0.0.1`, `PORT=3001` por padrão), prefixo `/api/v1` preparado, endpoints `GET /health/live` e `GET /health/ready`, encerramento gracioso e testes Jest/Supertest.
   - Processo worker `@vittamarq/worker` (`apps/worker`) inicializado com BullMQ, configuração segura de conexão Redis (`REDIS_URL` sem expor credenciais), encerramento gracioso, modo explícito *standby* sem Redis e testes unitários.
+  - Infraestrutura local Docker (`compose.yaml` e `.env.example` mínimo) com PostgreSQL `18.7-trixie` e Redis `8.12.1-alpine`, bind exclusivo em `127.0.0.1`, senhas externas obrigatórias, volumes nomeados persistentes, health checks reais e persistência AOF/`noeviction` no Redis.
   - Documentação técnica e ADRs (`docs/` e `docs/adr/`).
 - **Planejado (MVP):**
-  - PostgreSQL com Prisma, `tenant_id`, chaves compostas e Row-Level Security (RLS).
-  - Redis, Docker Compose, `.env.example` e pipeline inicial no GitHub Actions.
+  - Contrato completo de variáveis de ambiente das aplicações (Etapa 1.7) e pipeline inicial no GitHub Actions (Etapa 1.8).
+  - PostgreSQL com Prisma, `tenant_id`, chaves compostas, separação de roles e Row-Level Security (RLS).
   - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, outbox/consumidores BullMQ, exportação CSV e planos simulados no servidor.
 
 ## Arquitetura e Stack
@@ -49,6 +50,7 @@ Detalhes do modelo relacional, estrutura de diretórios e decisões arquiteturai
 | **Node.js** | `>=24.0.0 <25.0.0` (`24.x` LTS) | `.nvmrc` |
 | **pnpm** | `>=12.0.0 <13.0.0` (`12.x`) | `packageManager: pnpm@12.29.0` (Corepack) |
 | **Git** | `>=2.40` | — |
+| **Docker Engine + Compose v2** | Estável recente | `compose.yaml` (PostgreSQL e Redis locais) |
 
 > Em ambientes Windows com certificado Root CA corporativo instalado no sistema, defina `NODE_OPTIONS=--use-system-ca` ao executar `corepack` ou `pnpm`.
 
@@ -97,12 +99,24 @@ pnpm --filter @vittamarq/worker typecheck
 pnpm --filter @vittamarq/worker test
 ```
 
-## Comandos Planejados (Próximas Etapas)
-
-Os fluxos abaixo dependem da implementação de Docker Compose, banco de dados, suítes de teste e aplicações backend nas próximas etapas da Sprint 01+:
+Para a infraestrutura local (**PostgreSQL** `18.7-trixie` e **Redis** `8.12.1-alpine`, ambos com bind exclusivo em `127.0.0.1`; frontend, API e worker permanecem nativos no host):
 
 ```bash
-docker compose up -d postgres redis
+cp .env.example .env
+# Edite .env e defina senhas locais fortes para POSTGRES_PASSWORD e REDIS_PASSWORD
+docker compose config --quiet
+docker compose up -d --wait
+docker compose ps
+docker compose logs -f postgres redis
+```
+
+> **Variáveis Compose vs. Node.js:** o Docker Compose lê `.env` na raiz automaticamente para interpolar `compose.yaml`. Os processos Node.js (`apps/web`, `apps/api` e `apps/worker`) **não** carregam esse `.env` automaticamente nesta etapa (o contrato completo de variáveis das aplicações pertence à Etapa 1.7). Consulte [docs/runbooks.md](docs/runbooks.md) para detalhes de operação, reinicialização, conflitos de portas, testes e diferença entre `stop`, `down` e `down -v`.
+
+## Comandos Planejados (Próximas Etapas)
+
+Os fluxos abaixo dependem da implementação de banco de dados (Prisma/migrations/RLS) e suítes de integração/E2E nas próximas etapas:
+
+```bash
 pnpm db:migrate
 pnpm db:seed
 pnpm test:integration

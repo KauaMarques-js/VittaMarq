@@ -4,13 +4,46 @@
 
 | Ambiente | Componentes |
 |---|---|
-| **Local** | Docker Compose: PostgreSQL, Redis, API (`apps/api`), worker (`apps/worker`) e web (`apps/web`) |
+| **Local** | Docker Compose (`compose.yaml`): PostgreSQL `18.7-trixie` e Redis `8.12.1-alpine` com bind em `127.0.0.1`; API (`apps/api`), worker (`apps/worker`) e web (`apps/web`) rodando nativamente no host |
 | **CI** | Banco descartável com fixtures de tenants A e B para testes de isolamento |
 | **Staging** | Recursos separados, dados sintéticos e sandbox de cobrança |
 | **Produção** | Banco PostgreSQL gerenciado, Redis, web, API e worker persistentes |
 
 > [!IMPORTANT]
 > O worker de filas (`apps/worker`) deve rodar em processo persistente; nunca executá-lo como simples função serverless de curta duração.
+
+### 1.1 Operação da Infraestrutura Local (Docker Compose)
+
+#### Configuração do `.env`
+1. Copie `.env.example` para `.env` na raiz do repositório e substitua `POSTGRES_PASSWORD` e `REDIS_PASSWORD` por senhas locais fortes (nunca versione `.env` nem utilize credenciais reais no `.env.example`).
+2. `compose.yaml` exige ambas as senhas sem fallback padrão: se faltarem ou estiverem vazias, o Compose falha imediatamente na interpolação.
+3. **Diferença entre Compose e Node.js:** o Docker Compose lê `.env` na raiz automaticamente para interpolar `compose.yaml`. Os processos Node.js (`apps/web`, `apps/api`, `apps/worker`) **não** carregam esse arquivo automaticamente nesta etapa — o contrato completo de variáveis das aplicações será definido na Etapa 1.7.
+
+#### Inicialização, Health Checks, Logs e Reinicialização
+- **Validar sintaxe sem expor segredos:** `docker compose config --quiet` (evite `docker compose config` sem `--quiet` em logs ou terminais compartilhados).
+- **Subir e aguardar prontidão (`healthy`):** `docker compose up -d --wait`
+- **Verificar status e health checks:** `docker compose ps` (`pg_isready` sobre TCP em `127.0.0.1:5432` para PostgreSQL; `REDISCLI_AUTH` + `redis-cli ping` para Redis).
+- **Acompanhar logs:** `docker compose logs -f postgres redis`
+- **Reiniciar serviços preservando dados:** `docker compose restart postgres redis`
+
+#### Persistência e Diferença entre `stop`, `down` e `down -v`
+- **Volumes nomeados:** `postgres_data` montado em `/var/lib/postgresql` (padrão oficial do PostgreSQL 18+, onde `PGDATA=/var/lib/postgresql/18/docker`) e `redis_data` montado em `/data` com persistência AOF (`appendonly yes`) e política `maxmemory-policy noeviction`.
+- `docker compose stop`: apenas para os containers em execução, mantendo containers, rede e volumes intactos.
+- `docker compose down`: para e remove containers e a rede dedicada, **preservando** os volumes nomeados (`postgres_data` e `redis_data`).
+- `docker compose down -v`: remove containers, rede **e os volumes nomeados**, causando **perda irreversível** de todos os dados locais. **Não executar no ambiente principal** (usar apenas quando desejar reset intencional ou em ambiente de teste isolado).
+
+#### Conflitos de Portas
+- Os serviços publicam apenas em loopback (`127.0.0.1:${POSTGRES_PORT:-5432}:5432` e `127.0.0.1:${REDIS_PORT:-6379}:6379`).
+- Se `5432` ou `6379` já estiverem ocupadas no host, ajuste `POSTGRES_PORT` e/ou `REDIS_PORT` no `.env` local e execute `docker compose up -d --wait`.
+
+#### Verificações Rápidas Locais
+- **PostgreSQL:** `docker compose exec -T postgres sh -ec 'PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1;"'`
+- **Redis (autenticado):** `docker compose exec -T redis sh -ec 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping'` (esperado: `PONG`; sem autenticação deve retornar `NOAUTH`).
+- Nunca executar `FLUSHALL` ou `FLUSHDB` em ambientes compartilhados ou com dados locais persistidos.
+
+#### Limitações Atuais (Etapa 1.6)
+- O usuário `POSTGRES_USER` (`vittamarq_admin` por padrão) é exclusivamente administrativo para inicialização local; conforme [ADR-002](adr/ADR-002-shared-database-rls.md), **não** deve ser utilizado como role de runtime da aplicação quando Prisma, migrations e RLS forem implementados.
+- Ainda não há schema de negócio, migrations, RLS, filas empresariais, dispatcher de outbox ou conexão permanente do `apps/worker` ao Redis (as ressalvas de ciclo de vida do worker permanecem pendentes antes da conexão permanente).
 
 ## 2. Pipeline CI/CD Planejado
 
