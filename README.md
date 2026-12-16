@@ -9,7 +9,7 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
 - **Implementado:**
   - Monorepo `pnpm` com versões de ferramentas fixadas (`.nvmrc`, `.npmrc`, `packageManager`).
   - Pacote compartilhado `@vittamarq/config` (`packages/config`) com TypeScript estrito, ESLint (Flat Config), Prettier e EditorConfig.
-  - Aplicação frontend `@vittamarq/web` (`apps/web`) inicializada com Next.js (App Router), React, TypeScript e Tailwind CSS.
+  - Aplicação frontend `@vittamarq/web` (`apps/web`) com Next.js (App Router), React, TypeScript, Tailwind CSS v4, identidade visual oficial documentada em [docs/design-system.md](docs/design-system.md) (sidebar escura *slate-navy* `#141B29`, canvas claro editorial `#F5F6F8`, ação primária `#1E3A5F` e paleta de dados sóbria), tipografia (`Plus Jakarta Sans` + `JetBrains Mono`), `lucide-react`, componentes base em `src/components/ui/` e protótipo navegável estático (`/`, `/workspace`, `/workspace/clientes`, `/workspace/financeiro`) com dados sintéticos e formatação monetária em centavos inteiros (`BRL`).
   - Aplicação backend `@vittamarq/api` (`apps/api`) inicializada com NestJS (`HOST=127.0.0.1`, `PORT=3001` por padrão), prefixo `/api/v1` preparado, endpoints `GET /health/live` e `GET /health/ready`, encerramento gracioso e testes Jest/Supertest.
   - Processo worker `@vittamarq/worker` (`apps/worker`) inicializado com BullMQ, configuração segura de conexão Redis (`REDIS_URL` sem expor credenciais), encerramento gracioso, modo explícito *standby* sem Redis e testes unitários.
   - Infraestrutura local Docker (`compose.yaml`) com PostgreSQL `18.7-trixie` e Redis `8.12.1-alpine`, bind exclusivo em `127.0.0.1`, senhas externas obrigatórias, volumes nomeados persistentes, health checks reais e persistência AOF/`noeviction` no Redis.
@@ -18,7 +18,7 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
   - Normalização de fins de linha em `.gitattributes` (`* text=auto eol=lf`).
   - Documentação técnica e ADRs (`docs/` e `docs/adr/`).
 - **Planejado (MVP):**
-  - Protótipo/identidade visual e validação de encerramento da Sprint 01 (Etapas 1.9 e 1.10).
+  - Validação e encerramento da Sprint 01 (Etapa 1.10).
   - PostgreSQL com Prisma, `tenant_id`, chaves compostas, separação de roles e Row-Level Security (RLS).
   - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, outbox/consumidores BullMQ, exportação CSV e planos simulados no servidor.
 
@@ -134,6 +134,7 @@ pnpm test:e2e
 - [Segurança, RBAC, Testes e Privacidade](docs/security.md)
 - [Operação, Observabilidade e Runbooks](docs/runbooks.md)
 - [Roadmap, Backlog e Progresso](docs/roadmap.md)
+- [Design System e Identidade Visual](docs/design-system.md)
 - [Registros de Decisão Arquitetural (ADRs)](docs/adr/README.md)
 
 ## Autoria e Licença
