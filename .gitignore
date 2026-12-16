@@ -1,0 +1,92 @@
+# ==============================================================================
+# VittaMarq — .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Documentos locais de planejamento e especificação (somente raiz)
+# Mantidos fora do controle de versão; a documentação pública vive em README.md e docs/
+# ------------------------------------------------------------------------------
+/01-VISAO-E-PRODUTO.md
+/02-REQUISITOS-E-UX.md
+/03-ARQUITETURA-E-DADOS.md
+/04-SEGURANCA-QUALIDADE-E-DEVOPS.md
+/05-ROADMAP-E-EXECUCAO.md
+
+# ------------------------------------------------------------------------------
+# Variáveis de ambiente e segredos
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ------------------------------------------------------------------------------
+# Node.js / pnpm / Monorepo
+# ------------------------------------------------------------------------------
+node_modules/
+.pnpm-store/
+.turbo/
+*.tsbuildinfo
+.cache/
+
+# ------------------------------------------------------------------------------
+# Saídas de build (Next.js, NestJS, Worker, pacotes)
+# ------------------------------------------------------------------------------
+dist/
+build/
+.next/
+out/
+
+# ------------------------------------------------------------------------------
+# Prisma / Banco de dados e backups
+# ------------------------------------------------------------------------------
+packages/database/generated/
+*.db
+*.db-journal
+*.sql.gz
+backups/
+
+# ------------------------------------------------------------------------------
+# Testes, cobertura, Playwright e k6
+# ------------------------------------------------------------------------------
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+tests/load/results/
+
+# ------------------------------------------------------------------------------
+# Logs e arquivos de execução
+# ------------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+*.pid
+*.pid.lock
+
+# ------------------------------------------------------------------------------
+# Overrides locais do Docker Compose
+# ------------------------------------------------------------------------------
+compose.override.yaml
+docker-compose.override.yml
+
+# ------------------------------------------------------------------------------
+# Sistema operacional e editores
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
