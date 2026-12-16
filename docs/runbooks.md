@@ -15,9 +15,9 @@
 ### 1.1 Operação da Infraestrutura Local (Docker Compose)
 
 #### Configuração do `.env`
-1. Copie `.env.example` para `.env` na raiz do repositório e substitua `POSTGRES_PASSWORD` e `REDIS_PASSWORD` por senhas locais fortes (nunca versione `.env` nem utilize credenciais reais no `.env.example`).
+1. Copie `.env.example` para `.env` na raiz do repositório e substitua `POSTGRES_PASSWORD`, `REDIS_PASSWORD` e a senha em `DATABASE_URL` por valores locais fortes (nunca versione `.env` nem utilize credenciais reais no `.env.example`).
 2. `compose.yaml` exige ambas as senhas sem fallback padrão: se faltarem ou estiverem vazias, o Compose falha imediatamente na interpolação.
-3. **Diferença entre Compose e Node.js:** o Docker Compose lê `.env` na raiz automaticamente para interpolar `compose.yaml`. Os processos Node.js (`apps/web`, `apps/api`, `apps/worker`) **não** carregam esse arquivo automaticamente nesta etapa — o contrato completo de variáveis das aplicações será definido na Etapa 1.7.
+3. **Diferença entre Compose e Node.js:** o Docker Compose lê `.env` na raiz automaticamente para interpolar `compose.yaml`. Os processos Node.js (`apps/api`, `apps/worker` e `apps/web`) carregam `.env` da raiz somente em desenvolvimento (`NODE_ENV` ausente ou `development`) via `util.parseEnv` do Node 24, sem sobrescrever variáveis já definidas no SO ou CI.
 
 #### Inicialização, Health Checks, Logs e Reinicialização
 - **Validar sintaxe sem expor segredos:** `docker compose config --quiet` (evite `docker compose config` sem `--quiet` em logs ou terminais compartilhados).
@@ -41,9 +41,23 @@
 - **Redis (autenticado):** `docker compose exec -T redis sh -ec 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping'` (esperado: `PONG`; sem autenticação deve retornar `NOAUTH`).
 - Nunca executar `FLUSHALL` ou `FLUSHDB` em ambientes compartilhados ou com dados locais persistidos.
 
-#### Limitações Atuais (Etapa 1.6)
+#### Limitações Atuais (Etapas 1.6 e 1.7)
 - O usuário `POSTGRES_USER` (`vittamarq_admin` por padrão) é exclusivamente administrativo para inicialização local; conforme [ADR-002](adr/ADR-002-shared-database-rls.md), **não** deve ser utilizado como role de runtime da aplicação quando Prisma, migrations e RLS forem implementados.
-- Ainda não há schema de negócio, migrations, RLS, filas empresariais, dispatcher de outbox ou conexão permanente do `apps/worker` ao Redis (as ressalvas de ciclo de vida do worker permanecem pendentes antes da conexão permanente).
+- Ainda não há schema de negócio, migrations, conexão ativa ao PostgreSQL, RLS, filas empresariais, dispatcher de outbox ou conexão permanente do `apps/worker` ao Redis (as ressalvas de ciclo de vida do worker permanecem pendentes antes da conexão permanente).
+
+### 1.2 Contrato de Variáveis de Ambiente e Carregamento
+
+O contrato oficial está centralizado em `.env.example` na raiz do monorepo, dividido em cinco grupos:
+- **Infraestrutura Docker Compose:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `REDIS_PASSWORD`, `REDIS_PORT`.
+- **Geral:** `NODE_ENV` (`development` | `test` | `production`, padrão `development`).
+- **API (`@vittamarq/api`):** `HOST` (padrão `127.0.0.1`), `PORT` (`1..65535`, padrão `3001`), `DATABASE_URL` (`postgres://`/`postgresql://`; opcional em `development`/`test` nesta etapa, obrigatória em `production`), `REDIS_URL` (`redis://`/`rediss://`, opcional nesta etapa) e `CORS_ORIGIN` (origens exatas `http://`/`https://` separadas por vírgula, sem wildcard `*` nem credenciais; padrão `http://localhost:3000` em `development`/`test`, obrigatória em `production`).
+- **Worker (`@vittamarq/worker`):** `NODE_ENV`, `REDIS_URL` (opcional — modo `standby` se ausente) e `WORKER_SHUTDOWN_TIMEOUT_MS` (`100..300000`, padrão `10000`).
+- **Web (`@vittamarq/web`):** `NODE_ENV` e apenas variáveis públicas estritamente necessárias com prefixo `NEXT_PUBLIC_` (atualmente `NEXT_PUBLIC_API_URL`, `http://`/`https://` sem credenciais, query ou fragmento; padrão `http://127.0.0.1:3001`).
+
+Diretrizes operacionais:
+- **Local vs. CI/Produção:** em desenvolvimento (`NODE_ENV` ausente ou `development`), as aplicações carregam `.env` da raiz via `util.parseEnv` sem sobrescrever variáveis já presentes no ambiente do SO. Em `test` e `production`, `.env` local **não** é carregado automaticamente — todas as variáveis devem ser injetadas pelo ambiente de CI, orquestrador ou secrets manager (ou explicitamente via `--env-file` do Node 24 quando aplicável).
+- **Fail-fast e sanitização:** todas as aplicações validam seu subconjunto de variáveis na inicialização e encerram imediatamente em caso de configuração inválida, sem ecoar valores brutos, senhas ou credenciais em mensagens de erro ou logs.
+- **Separação `NEXT_PUBLIC_*`:** jamais prefixar segredos (`DATABASE_URL`, senhas, chaves privadas ou tokens) com `NEXT_PUBLIC_`, pois variáveis com esse prefixo são injetadas no bundle cliente do Next.js. `apps/web/next.config.ts` valida e repassa exclusivamente `NEXT_PUBLIC_API_URL`.
 
 ## 2. Pipeline CI/CD Planejado
 
