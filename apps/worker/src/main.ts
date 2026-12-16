@@ -1,7 +1,8 @@
-import { WORKER_SERVICE_NAME, resolveWorkerConfig } from './config.ts';
+import { WORKER_SERVICE_NAME, loadLocalEnv, resolveWorkerConfig } from './config.ts';
 import { createWorker, sanitizeErrorMessage } from './worker.ts';
 
 async function bootstrap(): Promise<void> {
+  loadLocalEnv();
   const config = resolveWorkerConfig(process.env);
   const worker = createWorker(config);
 

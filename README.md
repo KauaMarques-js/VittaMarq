@@ -12,10 +12,11 @@ O repositório encontra-se na **Sprint 01 — Foundation**.
   - Aplicação frontend `@vittamarq/web` (`apps/web`) inicializada com Next.js (App Router), React, TypeScript e Tailwind CSS.
   - Aplicação backend `@vittamarq/api` (`apps/api`) inicializada com NestJS (`HOST=127.0.0.1`, `PORT=3001` por padrão), prefixo `/api/v1` preparado, endpoints `GET /health/live` e `GET /health/ready`, encerramento gracioso e testes Jest/Supertest.
   - Processo worker `@vittamarq/worker` (`apps/worker`) inicializado com BullMQ, configuração segura de conexão Redis (`REDIS_URL` sem expor credenciais), encerramento gracioso, modo explícito *standby* sem Redis e testes unitários.
-  - Infraestrutura local Docker (`compose.yaml` e `.env.example` mínimo) com PostgreSQL `18.7-trixie` e Redis `8.12.1-alpine`, bind exclusivo em `127.0.0.1`, senhas externas obrigatórias, volumes nomeados persistentes, health checks reais e persistência AOF/`noeviction` no Redis.
+  - Infraestrutura local Docker (`compose.yaml`) com PostgreSQL `18.7-trixie` e Redis `8.12.1-alpine`, bind exclusivo em `127.0.0.1`, senhas externas obrigatórias, volumes nomeados persistentes, health checks reais e persistência AOF/`noeviction` no Redis.
+  - Contrato completo de variáveis de ambiente (`.env.example`) e validação tipada com *fail-fast* sem vazamento de credenciais em `@vittamarq/api`, `@vittamarq/worker` e `@vittamarq/web`, com carregamento local controlado via Node 24 (`util.parseEnv` somente em desenvolvimento, sem sobrescrever variáveis do SO/CI).
   - Documentação técnica e ADRs (`docs/` e `docs/adr/`).
 - **Planejado (MVP):**
-  - Contrato completo de variáveis de ambiente das aplicações (Etapa 1.7) e pipeline inicial no GitHub Actions (Etapa 1.8).
+  - Pipeline inicial no GitHub Actions (Etapa 1.8).
   - PostgreSQL com Prisma, `tenant_id`, chaves compostas, separação de roles e Row-Level Security (RLS).
   - Autenticação, RBAC, CRM/pipeline, financeiro em centavos inteiros, auditoria, outbox/consumidores BullMQ, exportação CSV e planos simulados no servidor.
 
@@ -74,6 +75,7 @@ pnpm --filter @vittamarq/web build
 pnpm --filter @vittamarq/web start
 pnpm --filter @vittamarq/web lint
 pnpm --filter @vittamarq/web typecheck
+pnpm --filter @vittamarq/web test
 ```
 
 Para o backend (`@vittamarq/api`, `HOST=127.0.0.1` e `PORT=3001` por padrão, ambos configuráveis por variável de ambiente):
@@ -110,7 +112,7 @@ docker compose ps
 docker compose logs -f postgres redis
 ```
 
-> **Variáveis Compose vs. Node.js:** o Docker Compose lê `.env` na raiz automaticamente para interpolar `compose.yaml`. Os processos Node.js (`apps/web`, `apps/api` e `apps/worker`) **não** carregam esse `.env` automaticamente nesta etapa (o contrato completo de variáveis das aplicações pertence à Etapa 1.7). Consulte [docs/runbooks.md](docs/runbooks.md) para detalhes de operação, reinicialização, conflitos de portas, testes e diferença entre `stop`, `down` e `down -v`.
+> **Variáveis Compose vs. Node.js:** o Docker Compose lê `.env` na raiz automaticamente para interpolar `compose.yaml`. Os processos Node.js (`apps/web`, `apps/api` e `apps/worker`) carregam `.env` da raiz apenas em desenvolvimento (`NODE_ENV` ausente ou `development`) via Node 24 (`util.parseEnv`), **sem sobrescrever** variáveis já definidas no SO ou CI; em `test` e `production`, as variáveis devem vir explicitamente do ambiente de execução. No frontend, apenas variáveis públicas com prefixo `NEXT_PUBLIC_` (atualmente `NEXT_PUBLIC_API_URL`) são expostas. Consulte [docs/runbooks.md](docs/runbooks.md) para detalhes de operação, contrato completo, reinicialização, conflitos de portas, testes e diferença entre `stop`, `down` e `down -v`.
 
 ## Comandos Planejados (Próximas Etapas)
 

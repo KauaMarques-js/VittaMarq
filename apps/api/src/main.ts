@@ -1,15 +1,28 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { configureApp, resolvePort } from './app.config';
+import { configureApp } from './app.config';
 import { AppModule } from './app.module';
+import { loadLocalEnv, resolveApiConfig, sanitizeStartupError } from './config/env';
 
 async function bootstrap(): Promise<void> {
+  loadLocalEnv();
+  const config = resolveApiConfig(process.env);
+
   const app = await NestFactory.create(AppModule);
   configureApp(app);
-  const port = resolvePort(process.env.PORT);
-  const host = process.env.HOST ?? '127.0.0.1';
 
-  await app.listen(port, host);
+  await app.listen(config.port, config.host);
 }
 
-void bootstrap();
+void bootstrap().catch((err: unknown) => {
+  console.error(
+    JSON.stringify({
+      level: 'error',
+      service: 'vittamarq-api',
+      event: 'api.startup.error',
+      message: sanitizeStartupError(err),
+      timestamp: new Date().toISOString(),
+    }),
+  );
+  process.exitCode = 1;
+});
